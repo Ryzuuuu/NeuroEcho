@@ -4,7 +4,11 @@ from pathlib import Path
 
 # Make the repository root importable so the `ml` package resolves.
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from ml.src.ensemble import ModelNotAvailableError, predict  # noqa: E402,F401
+from ml.src.ensemble import (  # noqa: E402,F401
+    ModelNotAvailableError,
+    NoVoiceDetectedError,
+    predict,
+)
 
 
 def run_inference(wav_path: str) -> dict:

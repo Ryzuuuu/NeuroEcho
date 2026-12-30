@@ -100,7 +100,7 @@ Example response:
 }
 ```
 
-Errors: `400` unsupported or empty file, `413` file too large, `422` audio could not be analysed, `503` model not available.
+Errors: `400` unsupported or empty file, `413` file too large, `422` audio could not be analysed or contains no detectable voice, `503` model not available.
 
 ## Model training
 ```bash

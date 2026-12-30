@@ -10,7 +10,7 @@ pytest.importorskip("librosa")
 pytest.importorskip("sklearn")
 pytest.importorskip("xgboost")
 
-from ml.src.ensemble import predict  # noqa: E402
+from ml.src.ensemble import NoVoiceDetectedError, predict  # noqa: E402
 from ml_config import MODELS_DIR  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
@@ -50,3 +50,11 @@ def test_predict_on_clean_voice(tmp_path):
     assert result["band"] == "GREEN"
     assert result["biomarkers"]["fo_hz"] == pytest.approx(150, abs=5)
     assert all(math.isfinite(v) for v in result["biomarkers"].values())
+
+
+def test_predict_rejects_silent_recording(tmp_path):
+    wav = tmp_path / "silent.wav"
+    _write_wav(wav, np.zeros(SAMPLE_RATE * 3))
+
+    with pytest.raises(NoVoiceDetectedError):
+        predict(str(wav))
