@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from config import ALLOWED_AUDIO, MAX_UPLOAD_BYTES
-from inference import ModelNotAvailableError, run_inference
+from inference import ModelNotAvailableError, NoVoiceDetectedError, run_inference
 from schemas import PredictionResponse
 
 logger = logging.getLogger("neuroecho")
@@ -53,6 +53,11 @@ async def predict_endpoint(file: UploadFile = File(...)):
     except ModelNotAvailableError as exc:
         logger.error("Model unavailable: %s", exc)
         raise HTTPException(503, "Screening model is not available on the server")
+    except NoVoiceDetectedError as exc:
+        logger.info("No voice detected: %s", exc)
+        raise HTTPException(
+            422, "No clear voice was detected; check your microphone and record again"
+        )
     except Exception:
         logger.exception("Inference failed for %s", file.filename)
         raise HTTPException(422, "Could not analyse the audio; please record again")

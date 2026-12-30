@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import main
-from inference import ModelNotAvailableError
+from inference import ModelNotAvailableError, NoVoiceDetectedError
 
 client = TestClient(main.app)
 
@@ -81,3 +81,13 @@ def test_predict_reports_unreadable_audio(monkeypatch):
 
     monkeypatch.setattr(main, "run_inference", boom)
     assert _upload().status_code == 422
+
+
+def test_predict_reports_missing_voice(monkeypatch):
+    def boom(path):
+        raise NoVoiceDetectedError("Undefined biomarkers: jitter_pct")
+
+    monkeypatch.setattr(main, "run_inference", boom)
+    r = _upload()
+    assert r.status_code == 422
+    assert "No clear voice" in r.json()["detail"]

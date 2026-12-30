@@ -48,6 +48,10 @@ class ModelNotAvailableError(RuntimeError):
     """Raised when the trained biomarker model cannot be loaded."""
 
 
+class NoVoiceDetectedError(ValueError):
+    """Raised when a recording has too little voiced speech to measure."""
+
+
 def safe_float(val, default):
     """Return val if it's a valid finite float, otherwise default."""
     if val is None:
@@ -125,10 +129,16 @@ def predict(wav_path: str, w=(0.5, 0.5)) -> dict:
 
     bm = extract_biomarkers(wav_path)
 
-    # Raw values with NaN safety
-    jitter_pct = safe_float(bm["jitter_pct"], 0.5)    # percentage
-    shimmer_pct = safe_float(bm["shimmer_pct"], 3.0)  # percentage
-    hnr_db = safe_float(bm["hnr_db"], 15.0)           # dB
+    # Praat returns NaN for measures it cannot compute, e.g. when the recording is
+    # silent. Scoring such a clip would report a risk band for a voice that was
+    # never heard, so reject it instead of substituting typical values.
+    undefined = [name for name, value in bm.items() if safe_float(value, None) is None]
+    if undefined:
+        raise NoVoiceDetectedError(f"Undefined biomarkers: {', '.join(undefined)}")
+
+    jitter_pct = bm["jitter_pct"]    # percentage
+    shimmer_pct = bm["shimmer_pct"]  # percentage
+    hnr_db = bm["hnr_db"]            # dB
 
     # Apply empirical corrections to approximate the clinical range
     jitter_cal = (jitter_pct / 100.0) / CONSUMER_CORRECTION["jitter_div"]
