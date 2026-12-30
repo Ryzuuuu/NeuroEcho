@@ -100,7 +100,7 @@ Example response:
 }
 ```
 
-Errors: `400` unsupported or empty file, `413` file too large, `422` audio could not be analysed or contains no detectable voice, `503` model not available.
+Errors: `400` unsupported or empty file, `413` file too large, `422` audio could not be analysed, is shorter than 3 seconds or contains no detectable voice, `503` model not available.
 
 ## Model training
 ```bash
@@ -122,6 +122,7 @@ SHAP feature importance for the biomarker model:
 
 ## Limitations
 - The training set is small (195 sustained-vowel recordings from 31 people) and recorded in a sound booth, while the app records free reading on consumer microphones. A heuristic calibration bridges the gap but is not clinically validated.
+- **A GREEN result does not rule anything out.** The calibration is strong enough to hide real differences in clean audio: with it applied, all 195 recordings in the UCI dataset score GREEN, including the 147 from people with Parkinson's. Without it, the same model (trained on part of this data) puts 122 of those 147 in YELLOW or RED. Tuning it properly needs labelled recordings from phones and laptops.
 - The CNN branch needs labelled audio that is not included, so by default the biomarker model alone produces the result.
 - Results are probabilities from a screening model and must not be used for diagnosis.
 

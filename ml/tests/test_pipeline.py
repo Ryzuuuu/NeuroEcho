@@ -10,8 +10,12 @@ pytest.importorskip("librosa")
 pytest.importorskip("sklearn")
 pytest.importorskip("xgboost")
 
-from ml.src.ensemble import NoVoiceDetectedError, predict  # noqa: E402
-from ml_config import MODELS_DIR  # noqa: E402
+from ml.src.ensemble import (  # noqa: E402
+    NoVoiceDetectedError,
+    RecordingTooShortError,
+    predict,
+)
+from ml_config import MIN_RECORDING_SECONDS, MODELS_DIR  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
     not (MODELS_DIR / "biomarker_model.pkl").exists(),
@@ -32,7 +36,7 @@ def _write_wav(path, samples):
 
 def _clean_voice(seconds=3, f0=150):
     rng = np.random.default_rng(0)
-    t = np.arange(SAMPLE_RATE * seconds) / SAMPLE_RATE
+    t = np.arange(int(SAMPLE_RATE * seconds)) / SAMPLE_RATE
     voice = (0.5 * np.sin(2 * np.pi * f0 * t)
              + 0.3 * np.sin(2 * np.pi * 2 * f0 * t)
              + 0.1 * np.sin(2 * np.pi * 3 * f0 * t))
@@ -50,6 +54,15 @@ def test_predict_on_clean_voice(tmp_path):
     assert result["band"] == "GREEN"
     assert result["biomarkers"]["fo_hz"] == pytest.approx(150, abs=5)
     assert all(math.isfinite(v) for v in result["biomarkers"].values())
+
+
+@pytest.mark.parametrize("seconds", [0.05, MIN_RECORDING_SECONDS - 0.1])
+def test_predict_rejects_short_recording(tmp_path, seconds):
+    wav = tmp_path / "short.wav"
+    _write_wav(wav, _clean_voice(seconds))
+
+    with pytest.raises(RecordingTooShortError):
+        predict(str(wav))
 
 
 def test_predict_rejects_silent_recording(tmp_path):

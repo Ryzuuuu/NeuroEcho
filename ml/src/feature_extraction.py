@@ -13,6 +13,11 @@ from parselmouth.praat import call
 from ml_config import SAMPLE_RATE, N_MELS, MAX_LEN
 
 
+def recording_seconds(wav_path: str) -> float:
+    """Return the length of a recording in seconds."""
+    return parselmouth.Sound(wav_path).get_total_duration()
+
+
 def extract_biomarkers(wav_path: str) -> dict:
     """Return a dict of voice biomarkers from a WAV file."""
     snd = parselmouth.Sound(wav_path)
