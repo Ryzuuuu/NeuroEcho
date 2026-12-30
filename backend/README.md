@@ -14,7 +14,7 @@ Docs at http://localhost:8000/docs
 
 ## Endpoints
 - `GET /health` — service check
-- `POST /predict` — upload audio (`.wav`, `.flac`, `.mp3`; max 25 MB), returns risk band + biomarkers
+- `POST /predict` — upload audio (`.wav`, `.flac`, `.mp3`; max 25 MB, at least 3 seconds long), returns risk band + biomarkers
 
 ## Configuration
 - `MODEL_DIR` — directory holding `biomarker_model.pkl` (and optionally `cnn_model.pt`); defaults to `ml/models`

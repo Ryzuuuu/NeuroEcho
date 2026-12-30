@@ -9,7 +9,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from config import ALLOWED_AUDIO, MAX_UPLOAD_BYTES
-from inference import ModelNotAvailableError, NoVoiceDetectedError, run_inference
+from inference import (
+    MIN_RECORDING_SECONDS,
+    ModelNotAvailableError,
+    NoVoiceDetectedError,
+    RecordingTooShortError,
+    run_inference,
+)
 from schemas import PredictionResponse
 
 logger = logging.getLogger("neuroecho")
@@ -53,6 +59,13 @@ async def predict_endpoint(file: UploadFile = File(...)):
     except ModelNotAvailableError as exc:
         logger.error("Model unavailable: %s", exc)
         raise HTTPException(503, "Screening model is not available on the server")
+    except RecordingTooShortError as exc:
+        logger.info("Recording too short: %s", exc)
+        raise HTTPException(
+            422,
+            "The recording is too short; please record for at least "
+            f"{MIN_RECORDING_SECONDS:g} seconds",
+        )
     except NoVoiceDetectedError as exc:
         logger.info("No voice detected: %s", exc)
         raise HTTPException(

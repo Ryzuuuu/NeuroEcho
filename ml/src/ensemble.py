@@ -9,7 +9,12 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).parent))
 
-from ml_config import MODELS_DIR, GREEN_MAX, YELLOW_MAX  # noqa: E402
+from ml_config import (  # noqa: E402
+    GREEN_MAX,
+    MIN_RECORDING_SECONDS,
+    MODELS_DIR,
+    YELLOW_MAX,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +55,10 @@ class ModelNotAvailableError(RuntimeError):
 
 class NoVoiceDetectedError(ValueError):
     """Raised when a recording has too little voiced speech to measure."""
+
+
+class RecordingTooShortError(ValueError):
+    """Raised when a recording is shorter than MIN_RECORDING_SECONDS."""
 
 
 def safe_float(val, default):
@@ -125,7 +134,13 @@ def _load_cnn():
 
 def predict(wav_path: str, w=(0.5, 0.5)) -> dict:
     """Run ensemble prediction on an audio file and return risk band + biomarkers."""
-    from feature_extraction import extract_biomarkers, wav_to_melspec
+    from feature_extraction import extract_biomarkers, recording_seconds, wav_to_melspec
+
+    seconds = recording_seconds(wav_path)
+    if seconds < MIN_RECORDING_SECONDS:
+        raise RecordingTooShortError(
+            f"Recording is {seconds:.2f}s long, minimum is {MIN_RECORDING_SECONDS:g}s"
+        )
 
     bm = extract_biomarkers(wav_path)
 

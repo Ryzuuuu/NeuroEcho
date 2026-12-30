@@ -12,6 +12,10 @@ N_MELS = 64
 MAX_LEN = 256
 RANDOM_STATE = 42
 
+# Shorter recordings are rejected instead of scored. This is a practical floor
+# against meaningless results, not a clinically derived threshold.
+MIN_RECORDING_SECONDS = 3.0
+
 # Risk thresholds for ensemble probability
 GREEN_MAX = 0.60   # Normal healthy variation (accounts for 75% dataset base rate)
 YELLOW_MAX = 0.85  # Moderate risk (requires monitoring)

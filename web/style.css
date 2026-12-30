@@ -361,6 +361,12 @@ button {
     line-height: 1.5;
 }
 
+.result-note {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: -16px 0 32px;
+}
+
 .biomarkers-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
